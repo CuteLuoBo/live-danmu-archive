@@ -8,6 +8,7 @@ import com.github.cuteluobo.livedanmuarchive.pojo.DanMuExportDataInfo;
 import com.github.cuteluobo.livedanmuarchive.service.DanMuFormatExportService;
 import com.github.cuteluobo.livedanmuarchive.service.Impl.persistence.Sqlite2AssFileDanMuFormatExportServiceImpl;
 import com.github.cuteluobo.livedanmuarchive.service.Impl.persistence.Sqlite2BiliBasFormatExportServiceImpl;
+import com.github.cuteluobo.livedanmuarchive.service.Impl.persistence.Sqlite2XmlFileDanMuFormatExportServiceImpl;
 import com.github.cuteluobo.livedanmuarchive.utils.FormatUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,7 +41,7 @@ public class ExportCommand extends AbstractCompositeCommand {
     public boolean help(String... args) {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("-----指定导出 -> 导出指定主播的指定时间弹幕\r\n")
-                .append("export assign/as <ass/bas> <主播储存名> <视频开播时间> (匹配弹幕结束时间，为空时视为当前时间) (单P视频时间，为空时视为一整段时间)\n")
+                .append("export assign/as <ass/bas/xml> <主播储存名> <视频开播时间> (匹配弹幕结束时间，为空时视为当前时间) (单P视频时间，为空时视为一整段时间)\n")
                 .append("完整示例A：export assign ass 主播A 2022-11-14T11:30 2022-11-14T23:30 1:00:00\n")
                 .append("简化示例A：exp as ass 主播A 2022-11-14T11:30 1:00:00\n")
                 .append("简化示例B：exp as bas 主播A 2022-11-14T11:30 \n")
@@ -68,7 +69,7 @@ public class ExportCommand extends AbstractCompositeCommand {
             logger.info("\n指令参数数量不符合规则");
             return false;
         }
-        List<String> allModel = List.of(new String[]{"ass", "bas"});
+        List<String> allModel = List.of(new String[]{"ass", "bas", "xml"});
         //解析指令
         String modelName = args[0];
         if (allModel.stream().noneMatch(s -> s.equalsIgnoreCase(modelName))) {
@@ -146,7 +147,9 @@ public class ExportCommand extends AbstractCompositeCommand {
         //创建文件夹
         saveAssFilePath.mkdirs();
         DanMuFormatExportService<DanMuExportDataInfo<File>> service;
-        switch (modelName) {
+        switch (modelName.toLowerCase(java.util.Locale.ROOT)) {
+            case "xml":
+                service = new Sqlite2XmlFileDanMuFormatExportServiceImpl(dbFileList, liveName, saveAssFilePath);break;
             case "ass":
                 service = new Sqlite2AssFileDanMuFormatExportServiceImpl(dbFileList, liveName, saveAssFilePath);break;
             case "bas":
